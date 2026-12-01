@@ -1,3 +1,5 @@
+import 'package:scheldule/repositories/appointment_repository.dart';
+import 'package:scheldule/screens/responsive_ui/customer/customer_payment_history.dart';
 // ignore_for_file: public_member_api_docs, sort_constructors_first
 import 'package:scheldule/screens/responsive_ui/customer/customer_preferences.dart';
 import 'package:scheldule/providers/store/store_provider.dart';
@@ -31,7 +33,6 @@ class CustomerCard extends StatefulWidget {
 
 class _CustomerCardState extends State<CustomerCard> {
   String? name, surname, email, phone, address, description, amka, owes;
-  int appointmentLength = 0;
   final _formKey = GlobalKey<FormState>();
 
   String? descriptionDate;
@@ -43,7 +44,6 @@ class _CustomerCardState extends State<CustomerCard> {
 
   @override
   void initState() {
-    seeApp();
 
     _scrollController.addListener(_scrollListener);
     super.initState();
@@ -103,17 +103,7 @@ class _CustomerCardState extends State<CustomerCard> {
     return context.read<SearchUserProvider>().deleteUser(clientId: clientId);
   }
 
-  void seeApp() async {
-    var length =
-        await context.read<SearchEditUserRepository>().patientAppointmentLength(
-              name: widget.customer.name,
-              clientId: widget.customer.id,
-              surename: widget.customer.surname,
-            );
-    setState(() {
-      appointmentLength = length;
-    });
-  }
+
 
   @override
   void dispose() {
@@ -158,13 +148,9 @@ class _CustomerCardState extends State<CustomerCard> {
           child: Column(
             children: [
               SizedBox(height: 10),
-              Row(
-                spacing: 10,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text("Συνολικά ραντεβού:"),
-                  Text(appointmentLength.toString()),
-                ],
+              CustomerPaymentHistorySummary(
+                customer: widget.customer,
+                repository: context.read<AppointmentRepository>(),
               ),
               CustomerInsights(customerId: widget.customer.id, onMerged: (_) => Navigator.pop(context)),
               CustomerPreferences(

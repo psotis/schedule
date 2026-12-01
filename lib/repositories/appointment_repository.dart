@@ -39,20 +39,12 @@ class AppointmentRepository {
     }
   }
 
-  Future<List<AppointMent>> fetchAppointmentPaid(
-      {required String name, required String surname}) async {
-    try {
-      final appointments = await fetchAppointments();
-      return appointments
-          .where((item) => item.name == name && item.surname == surname)
-          .toList();
-    } catch (e) {
-      throw CustomError(
-        code: 'Exception',
-        message: e.toString(),
-        plugin: 'flutter_error/server_error',
-      );
-    }
+  Future<List<AppointMent>> fetchAppointmentsForClient(String clientId) async {
+    if (clientId.isEmpty) return [];
+    final data = await apiClient.get('/appointments/client/$clientId') as List;
+    return data
+        .map((item) => AppointMent.fromJson(Map<String, dynamic>.from(item as Map)))
+        .toList();
   }
 
   Future<List<AppointMent>> fetchAppointmentsByDate(
