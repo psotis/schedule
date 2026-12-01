@@ -230,7 +230,14 @@ class _AppointmentHistoryViewState extends State<AppointmentHistoryView> {
                     .where((item) =>
                         widget.appointment == null ||
                         item.id == widget.appointment!.id)
-                    .toList();
+                    .toList()
+                  ..sort((a, b) {
+                    final first = a.date?.toDate();
+                    final second = b.date?.toDate();
+                    if (first == null) return second == null ? 0 : 1;
+                    if (second == null) return -1;
+                    return first.compareTo(second);
+                  });
                 if (appointments.isEmpty || status == AppointmentStatus.empty) {
                   return const Center(child: Text('Καμία καταχώρηση'));
                 }
