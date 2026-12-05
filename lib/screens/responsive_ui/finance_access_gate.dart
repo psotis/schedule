@@ -171,6 +171,7 @@ class _FinanceAccessGateState extends State<FinanceAccessGate> {
                         labelText: 'Κωδικός σύνδεσης',
                         hintText: 'Ο κωδικός του λογαριασμού σας',
                         prefixIcon: Icons.password_rounded,
+                        autofillHints: null,
                         obscureText: true),
                     const SizedBox(height: 18),
                   ],
@@ -181,6 +182,7 @@ class _FinanceAccessGateState extends State<FinanceAccessGate> {
                           : 'Κωδικός οικονομικών',
                       hintText: '4 έως 8 χαρακτήρες',
                       prefixIcon: Icons.lock_outline_rounded,
+                      autofillHints: null,
                       obscureText: true,
                       onSubmitted: (_) => _submit()),
                   if (_isSettingPin) ...[
@@ -190,6 +192,7 @@ class _FinanceAccessGateState extends State<FinanceAccessGate> {
                         labelText: 'Επιβεβαίωση κωδικού',
                         hintText: 'Επανάληψη κωδικού',
                         prefixIcon: Icons.check_circle_outline_rounded,
+                        autofillHints: null,
                         obscureText: true,
                         onSubmitted: (_) => _submit()),
                   ],

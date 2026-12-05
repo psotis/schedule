@@ -13,6 +13,7 @@ class CustomTextForm extends StatelessWidget {
   final void Function(String?)? onSaved;
   final void Function(String?)? onSubmitted;
   final bool obscureText;
+  final Iterable<String>? autofillHints;
   final TextEditingController? controller;
   final String? initial;
   final ChooseText? chooseText;
@@ -29,6 +30,7 @@ class CustomTextForm extends StatelessWidget {
     this.onSaved,
     this.onSubmitted,
     this.obscureText = false,
+    this.autofillHints = const <String>[],
     this.controller,
     this.initial,
     this.chooseText,
@@ -53,6 +55,7 @@ class CustomTextForm extends StatelessWidget {
     return TextFormField(
       controller: controller,
       obscureText: obscureText,
+      autofillHints: autofillHints,
       initialValue: initial,
       readOnly: isReadOnly,
       decoration: InputDecoration(

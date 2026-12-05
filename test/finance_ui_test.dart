@@ -193,42 +193,62 @@ void main() {
     }
   }
 
-  testWidgets(
-      'finance PIN still verifies before opening the destination on mobile',
-      (tester) async {
-    tester.view.physicalSize = const Size(360, 780);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final requests = <http.Request>[];
-    final api = ApiClient(
-        baseUrl: 'http://localhost/api/v1',
-        client: MockClient((request) async {
-          requests.add(request);
-          return http.Response(
-              jsonEncode({
-                'data': request.method == 'GET' ? {'has_pin': true} : {}
-              }),
-              200);
-        }));
-    await tester.pumpWidget(Provider(
-        create: (_) => TransactionRepository(apiClient: api),
-        child: MaterialApp(
-            theme: buildAppTheme(Brightness.light),
-            home: Scaffold(
-                body: FinanceAccessGate(
-              destinationBuilder: (_) =>
-                  const Scaffold(body: Text('Finance opened')),
-            )))));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
-    final pin = find.byType(TextFormField);
-    await tester.enterText(pin, '1234');
-    await tester.ensureVisible(find.text('Είσοδος στα οικονομικά'));
-    await tester.tap(find.text('Είσοδος στα οικονομικά'));
-    await tester.pumpAndSettle();
-    expect(find.text('Finance opened'), findsOneWidget);
-    expect(requests.last.url.path, endsWith('/finance/access/verify'));
-    expect(jsonDecode(requests.last.body), {'pin': '1234'});
-  });
+  for (final width in [360.0, 800.0, 1440.0]) {
+    testWidgets(
+        'finance passwords disable autofill and still verify at $width',
+        (tester) async {
+      tester.view.physicalSize = Size(width, 780);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final requests = <http.Request>[];
+      final api = ApiClient(
+          baseUrl: 'http://localhost/api/v1',
+          client: MockClient((request) async {
+            requests.add(request);
+            return http.Response(
+                jsonEncode({
+                  'data': request.method == 'GET' ? {'has_pin': true} : {}
+                }),
+                200);
+          }));
+      await tester.pumpWidget(Provider(
+          create: (_) => TransactionRepository(apiClient: api),
+          child: MaterialApp(
+              theme: buildAppTheme(Brightness.light),
+              home: Scaffold(
+                  body: FinanceAccessGate(
+                destinationBuilder: (_) =>
+                    const Scaffold(body: Text('Finance opened')),
+              )))));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      void expectAutofillDisabled(int count) {
+        final fields = tester.widgetList<TextFormField>(find.byType(TextFormField));
+        expect(fields, hasLength(count));
+        for (final field in tester.widgetList<EditableText>(find.byType(EditableText))) {
+          expect(field.obscureText, isTrue);
+          expect(field.autofillHints, isNull);
+        }
+      }
+
+      expectAutofillDisabled(1);
+      await tester.ensureVisible(find.text('Αλλαγή προσωπικού κωδικού'));
+      await tester.tap(find.text('Αλλαγή προσωπικού κωδικού'));
+      await tester.pumpAndSettle();
+      expectAutofillDisabled(3);
+      await tester.ensureVisible(find.text('Ακύρωση'));
+      await tester.tap(find.text('Ακύρωση'));
+      await tester.pumpAndSettle();
+      expectAutofillDisabled(1);
+      final pin = find.byType(TextFormField);
+      await tester.enterText(pin, '1234');
+      await tester.ensureVisible(find.text('Είσοδος στα οικονομικά'));
+      await tester.tap(find.text('Είσοδος στα οικονομικά'));
+      await tester.pumpAndSettle();
+      expect(find.text('Finance opened'), findsOneWidget);
+      expect(requests.last.url.path, endsWith('/finance/access/verify'));
+      expect(jsonDecode(requests.last.body), {'pin': '1234'});
+    });
+  }
 }
