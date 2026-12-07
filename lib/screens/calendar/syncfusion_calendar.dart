@@ -447,6 +447,9 @@ class _SyncFusionCalendarState extends State<SyncFusionCalendar> {
                     maxDate: DateTime(2100, 1, 1, 10),
                     appointmentBuilder: _buildAppointment,
                     onTap: (details) {
+                      // Syncfusion opens its date picker before this callback.
+                      // Rebuilding here immediately closes that picker again.
+                      if (details.targetElement == CalendarElement.header) return;
                       if (details.date != null) {
                         setState(() => _selectedDate = details.date);
                       }
